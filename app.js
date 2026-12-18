@@ -2,7 +2,7 @@ import { METERS, emptyData, parseNum, prevReading, volume, monthVolumes, warning
 import * as drive from './drive.js';
 
 // ▼▼▼ Pune aici Client ID-ul din Google Cloud Console (vezi README.md) ▼▼▼
-const GOOGLE_CLIENT_ID = 'PUNE_AICI_CLIENT_ID.apps.googleusercontent.com';
+const GOOGLE_CLIENT_ID = '125460299080-naqjjjcpspjb05ik4j0eso105lpgpu3b.apps.googleusercontent.com';
 // ▲▲▲
 
 const FISA = {
