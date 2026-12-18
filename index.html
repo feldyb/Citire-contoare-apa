@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5f8b">
+<title>Consum Apă</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root { --c:#1f5f8b; --bg:#f3f6f9; --card:#fff; --tx:#1b2430; --mut:#6b7785; --warn:#b45309; --ok:#15803d; --bd:#dbe2ea; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--tx); padding-bottom:72px; }
+  header { background:var(--c); color:#fff; padding:14px 16px calc(12px); position:sticky; top:0; z-index:2; }
+  header h1 { margin:0; font-size:19px; }
+  header .sub { font-size:13px; opacity:.85; }
+  #sync { float:right; font-size:12px; background:rgba(255,255,255,.18); border-radius:12px; padding:3px 9px; margin-top:2px; }
+  main { padding:12px; max-width:640px; margin:auto; }
+  .card { background:var(--card); border:1px solid var(--bd); border-radius:12px; padding:14px; margin-bottom:12px; }
+  .row { display:flex; gap:10px; align-items:center; }
+  .monthnav { justify-content:space-between; }
+  .monthnav button { width:44px; height:44px; font-size:20px; }
+  .monthnav b { font-size:18px; }
+  h2 { font-size:16px; margin:0 0 10px; }
+  .meter { display:grid; grid-template-columns:1fr 1fr 70px; gap:8px; align-items:end; margin-bottom:12px; }
+  .meter .name { grid-column:1/-1; font-weight:600; }
+  label { font-size:12px; color:var(--mut); display:block; }
+  input { width:100%; font-size:18px; padding:9px 10px; border:1px solid var(--bd); border-radius:8px; background:#fff; color:var(--tx); }
+  input:focus { outline:2px solid var(--c); border-color:transparent; }
+  .vol { text-align:center; font-size:20px; font-weight:700; padding-bottom:6px; }
+  .vol small { display:block; font-size:11px; color:var(--mut); font-weight:400; }
+  .total { display:flex; justify-content:space-between; font-size:18px; border-top:1px solid var(--bd); padding-top:10px; }
+  .warn { background:#fff7ed; border:1px solid #fed7aa; color:var(--warn); border-radius:8px; padding:8px 10px; font-size:14px; margin-top:10px; }
+  button { font:inherit; border:1px solid var(--bd); background:#fff; color:var(--tx); border-radius:10px; padding:10px 14px; cursor:pointer; }
+  button.pri { background:var(--c); color:#fff; border-color:var(--c); font-weight:600; }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .btns button { flex:1; min-height:46px; }
+  nav { position:fixed; bottom:0; left:0; right:0; display:flex; background:#fff; border-top:1px solid var(--bd); padding-bottom:env(safe-area-inset-bottom); z-index:3; }
+  nav button { flex:1; border:0; border-radius:0; padding:12px 4px; font-size:14px; color:var(--mut); background:none; }
+  nav button.on { color:var(--c); font-weight:700; box-shadow:inset 0 3px 0 var(--c); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { padding:7px 4px; border-bottom:1px solid var(--bd); text-align:right; }
+  th:first-child, td:first-child { text-align:left; }
+  tr.click { cursor:pointer; }
+  .legend { display:flex; gap:14px; font-size:13px; color:var(--mut); margin-top:6px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; }
+  .muted { color:var(--mut); font-size:14px; }
+  .toast { position:fixed; left:50%; bottom:84px; transform:translateX(-50%); background:#1b2430; color:#fff; padding:10px 16px; border-radius:10px; font-size:14px; opacity:0; transition:.3s; pointer-events:none; z-index:5; max-width:90vw; }
+  .toast.on { opacity:1; }
+  .hidden { display:none; }
+  svg text { font-family:system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<header>
+  <span id="sync">local</span>
+  <h1>Consum Apă</h1>
+  <div class="sub">Aleea Mimozei 12, bl. 77, sc. A, ap. 17</div>
+</header>
+
+<main>
+  <!-- CITIRE -->
+  <section id="tab-citire">
+    <div class="card row monthnav">
+      <button id="prev" aria-label="Luna anterioară">‹</button>
+      <b id="monthLabel"></b>
+      <button id="next" aria-label="Luna următoare">›</button>
+    </div>
+    <div class="card">
+      <h2>Apă rece (mc)</h2>
+      <div id="meters"></div>
+      <div class="total"><span>Total</span><b id="total">–</b></div>
+      <div id="warns"></div>
+      <div class="btns">
+        <button class="pri" id="saveBtn">Salvează</button>
+        <button id="printBtn">Fișă A6</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ISTORIC -->
+  <section id="tab-istoric" class="hidden">
+    <div class="card">
+      <h2>Consum lunar (mc)</h2>
+      <div id="chart"></div>
+      <div class="legend"><span><i style="background:#1f5f8b"></i>Bucătărie</span><span><i style="background:#e8833a"></i>Baie</span></div>
+    </div>
+    <div class="card">
+      <h2>Istoric</h2>
+      <div id="history"></div>
+    </div>
+  </section>
+
+  <!-- SETARI -->
+  <section id="tab-setari" class="hidden">
+    <div class="card">
+      <h2>Google Drive</h2>
+      <p class="muted" id="driveInfo"></p>
+      <div class="btns">
+        <button class="pri" id="connectBtn">Conectează Google Drive</button>
+        <button id="syncBtn">Sincronizează acum</button>
+      </div>
+      <div class="btns"><button id="logoutBtn">Deconectează</button></div>
+    </div>
+    <div class="card">
+      <h2>Copie de siguranță</h2>
+      <div class="btns">
+        <button id="exportBtn">Export JSON</button>
+        <button id="importBtn">Import JSON</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="citire" class="on">Citire</button>
+  <button data-tab="istoric">Istoric</button>
+  <button data-tab="setari">Setări</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
